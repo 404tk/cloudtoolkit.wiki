@@ -13,3 +13,16 @@ git clone https://github.com/404tk/cloudtoolkit.git
 cd cloudtoolkit/
 go build --ldflags "-s -w" -trimpath -o ctk cmd/main.go
 ```  
+
+## 常用命令  
+- sessions - [会话管理](https://github.com/404tk/cloudtoolkit/wiki/%E4%BA%91%E8%B5%84%E6%BA%90%E6%9E%9A%E4%B8%BE)
+
+## 功能模块
+| Payload          | Link                                                         |
+| ---------------- | ------------------------------------------------------------ |
+| cloudlist        | [云资源枚举](https://github.com/404tk/cloudtoolkit/wiki/%E4%BA%91%E8%B5%84%E6%BA%90%E6%9E%9A%E4%B8%BE) |
+| backdoor-user    | [创建后门账户](https://github.com/404tk/cloudtoolkit/wiki/%E5%88%9B%E5%BB%BA%E5%90%8E%E9%97%A8%E8%B4%A6%E6%88%B7) |
+| bucket-dump      | [存储桶导出](https://github.com/404tk/cloudtoolkit/wiki/%E5%AD%98%E5%82%A8%E6%A1%B6%E5%AF%BC%E5%87%BA) |
+| event-dump       |                                                              |
+| exec-command     |                                                              |
+| database-account |                                                              |
