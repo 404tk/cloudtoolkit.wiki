@@ -9,9 +9,23 @@
 
 > ⚠️ 责任使用：请使用独立的测试 IAM 命名前缀（例如 `ctk-validation-*`），验证完成后**立即清理**；仅在显式授权的云账号下执行。
 
-## 创建测试 IAM 用户
+## 支持范围
 
-支持阿里云、腾讯云、华为云、AWS；创建的用户默认赋予可登录控制台的权限，便于防御方观察完整的登录链路。
+| 厂商 | add / del | shadow（跨账号角色） | delrole |
+| --- | :---: | :---: | :---: |
+| alibaba | ✓ | ✓ | ✓ |
+| tencent | ✓ | ✓ | ✓ |
+| aws | ✓ | – | – |
+| huawei | ✓ | – | – |
+| volcengine | ✓ | – | – |
+| jdcloud | ✓ | – | – |
+| ucloud | ✓ | – | – |
+
+跨账号角色（信任策略）的验证目前仍只覆盖阿里云、腾讯云。其他厂商执行 `shadow` / `delrole` 会被 provider 拒绝。
+
+创建的用户默认赋予可登录控制台的权限，便于防御方观察完整的登录链路。
+
+## 创建测试 IAM 用户
 
 ```
 ctk > tencent > set payload iam-user-check
@@ -64,6 +78,15 @@ ctk > tencent > run
 ctk > tencent > set metadata delrole ctk-validation-role
 metadata => delrole ctk-validation-role
 ctk > tencent > run
+```
+
+## 无人值守编排
+
+[无人值守模式](https://github.com/404tk/cloudtoolkit/wiki/%E6%97%A0%E4%BA%BA%E5%80%BC%E5%AE%88%E6%A8%A1%E5%BC%8F)提供 `useradd` / `userdel` 两个 action，便于把"创建测试身份 → 跑检测验证 → 立即清理"串到 scenario 脚本里。属于敏感操作，需 `-y` / `--yes` 显式授权：
+
+```
+ctk tencent useradd ctk-validation-user '<strong-password>' -P lab-tencent -y
+ctk tencent userdel ctk-validation-user                      -P lab-tencent -y
 ```
 
 ## 预期遥测（供防御方对照）

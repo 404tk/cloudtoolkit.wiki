@@ -13,13 +13,19 @@
 
 ## 支持范围
 
-目前仅支持阿里云（alibaba）。其他 provider 下执行 `demo` 会提示 `Demo replay is not available for <provider>`。
+目前支持 3 家厂商，覆盖的 payload 略有差异：
 
-阿里云侧已回放的 action 覆盖：STS、ECS（Regions / Instances / RunCommand / DescribeInvocationResults）、RAM（用户/角色/策略生命周期）、RDS（实例/账户）、OSS、SLS、SAS、SMS、BSS。基本可以跑通 `cloudlist` / `iam-user-check` / `bucket-check` / `event-check` / `rds-account-check` / `instance-cmd-check` 六个 payload 的 happy path。
+| 厂商 | demo 专用 AccessKey / SecretKey | 已回放 payload |
+| --- | --- | --- |
+| alibaba | `LTAI4tDVhjxvrWKTsEXAMPLE` / `EXAMPLEv2fYAa2s7GhvLun7xqctKEY` | cloudlist / iam-user-check / bucket-check / **event-check** / **rds-account-check** / instance-cmd-check |
+| tencent | `AKIDz8krbsJ5yKBZQpn74WFkmLPx3EXAMPLE` / `Gu5t9xGARNpq86cd98joQYCN3EXAMPLE` | cloudlist / iam-user-check / bucket-check / instance-cmd-check |
+| volcengine | `AKLTOTgzY2UyYzA1NDQ5NGE5MzkEXAMPLE` / `QkN5ZlJmM0d1R2JMb2M5dVhLQXBQd1pHc2ZEXAMPLE` | cloudlist / iam-user-check / bucket-check / instance-cmd-check |
+
+阿里云回放最完整，覆盖了所有 6 个 payload 的 happy path（包含 SAS 告警事件、RDS 账户）。tencent / volcengine 的 fixture 暂不覆盖 event-check 与 rds-account-check（这两个 payload 本身也只在阿里实现）。其他 provider 下执行 `demo` 会提示 `Demo replay is not available for <provider>`。
 
 ## 启用 demo 模式
 
-必须先 `use alibaba` 进入 provider 会话，再运行 `demo`：
+必须先 `use <provider>` 进入 provider 会话，再运行 `demo`：
 
 ```
 ctk > use alibaba
@@ -36,11 +42,11 @@ SecretKey: EXAMPLEv2fYAa2s7GhvLun7xqctKEY
 ctk > alibaba[mock] >
 ```
 
-提示符切换为 `ctk > alibaba[mock] >`，会话进入 mock 嵌套层。
+提示符切换为 `ctk > <provider>[mock] >`，会话进入 mock 嵌套层。
 
 ## 使用流程
 
-进入 mock 会话后，把上方横幅给出的 **demo 专用 AK/SK** 填进去（ctk 的 mock transport 只认这一对值），然后照常执行：
+进入 mock 会话后，把上方横幅给出的 **demo 专用 AK/SK** 填进去（mock transport 只认这一对值），然后照常执行：
 
 ```
 ctk > alibaba[mock] > set accesskey LTAI4tDVhjxvrWKTsEXAMPLE
@@ -88,7 +94,7 @@ shell 提示符在 demo 模式下是 `[mock@<id> ~]$`，区别于真实会话的
 
 ## 凭据错配的反馈
 
-如果把 AK 或 SK 改成其它值再 `run`，mock transport 会返回与真实阿里云一致的认证错误（`InvalidAccessKeyId.NotFound` 或 `SignatureDoesNotMatch`），不会静默 fall through 到真云。这样 demo 模式的边界行为贴近真实，也避免了"误以为在 demo 实则在线"的风险。
+如果把 AK 或 SK 改成其它值再 `run`，mock transport 会返回与真实云一致的认证错误（例如阿里云的 `InvalidAccessKeyId.NotFound` / `SignatureDoesNotMatch`，腾讯云的 `AuthFailure.SignatureFailure`），不会静默 fall through 到真云。这样 demo 模式的边界行为贴近真实，也避免了"误以为在 demo 实则在线"的风险。
 
 ```
 ctk > alibaba[mock] > set accesskey WRONG
@@ -114,6 +120,7 @@ ctk > alibaba >
 - `demo` 只能在 provider 会话（`ctk > <provider> > `）里发起；顶层 `ctk >` 下直接敲 `demo` 会拒绝执行
 - 一次只能激活一个 provider 的 demo；要切别的 provider 请先 `exit` 回到 live 会话再 `use <other>`
 - demo 模式不会写凭据缓存，`sessions` 列表不会多出 mock 条目
+- demo 模式不会产生敏感操作的 y/N 二次确认（fixture 是惰性的，回放过程不会真改云态）
 - mock fixture 是内嵌到二进制里的确定性样本；升级 ctk 版本时 fixture 内容可能会随之更新
 
 ## 使用建议
