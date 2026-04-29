@@ -7,8 +7,6 @@
 - 触发针对"可疑持久化"的告警规则
 - 在调查工作流中还原身份变更的上下文
 
-> ⚠️ 责任使用：请使用独立的测试 IAM 命名前缀（例如 `ctk-validation-*`），验证完成后**立即清理**；仅在显式授权的云账号下执行。
-
 ## 支持范围
 
 | 厂商 | add / del | shadow（跨账号角色） | delrole |
@@ -30,14 +28,14 @@
 ```
 ctk > tencent > set payload iam-user-check
 payload => iam-user-check
-ctk > tencent > set metadata add ctk-validation-user '<your-strong-password>'
-metadata => add ctk-validation-user <your-strong-password>
+ctk > tencent > set metadata add ctkguest '<your-strong-password>'
+metadata => add ctkguest <your-strong-password>
 ctk > tencent > show options
 
 Name      	Current Setting
 ----      	---------------
 accesskey      	AKIDxxxxxxxxxxxxxxxxxEXAMPLE
-metadata       	add ctk-validation-user <your-strong-password>
+metadata       	add ctkguest <your-strong-password>
 payload        	iam-user-check
 provider       	tencent
 region         	all
@@ -48,7 +46,7 @@ ctk > tencent > run
 
 Username  	Password  	Login URL
 --------  	--------  	---------
-ctk-validation-user  	<your-strong-password>	https://cloud.tencent.com/login/subAccount/1234567890
+ctkguest  	<your-strong-password>	https://cloud.tencent.com/login/subAccount/1234567890
 ```
 
 > ℹ️ 口令建议使用你自己生成的随机强密码。项目配置里预置的默认口令（`config.yaml`）只是占位示例，不要在真实验证中直接复用。
@@ -56,10 +54,10 @@ ctk-validation-user  	<your-strong-password>	https://cloud.tencent.com/login/sub
 ## 清理测试 IAM 用户
 
 ```
-ctk > tencent > set metadata del ctk-validation-user
-metadata => del ctk-validation-user
+ctk > tencent > set metadata del ctkguest
+metadata => del ctkguest
 ctk > tencent > run
-[+] 12:00:00 ctk-validation-user user delete completed.
+[+] 12:00:00 ctkguest user delete completed.
 ```
 
 ## 跨账号角色验证
@@ -67,16 +65,16 @@ ctk > tencent > run
 阿里云、腾讯云支持创建一个被另一个账号信任的角色，用于验证"身份联邦 / 跨账号授权"相关的检测场景。实现原理可参考 [常规云服务业务侧攻防视角研究](https://mp.weixin.qq.com/s/2yaQ_W5K7BfmycMO2UcXJg)。
 
 ```
-ctk > tencent > set metadata shadow ctk-validation-role 111111111111
-metadata => shadow ctk-validation-role 111111111111
+ctk > tencent > set metadata shadow ctkrole 111111111111
+metadata => shadow ctkrole 111111111111
 ctk > tencent > run
 ```
 
 清理角色：
 
 ```
-ctk > tencent > set metadata delrole ctk-validation-role
-metadata => delrole ctk-validation-role
+ctk > tencent > set metadata delrole ctkrole
+metadata => delrole ctkrole
 ctk > tencent > run
 ```
 
@@ -85,8 +83,8 @@ ctk > tencent > run
 [无人值守模式](https://github.com/404tk/cloudtoolkit/wiki/%E6%97%A0%E4%BA%BA%E5%80%BC%E5%AE%88%E6%A8%A1%E5%BC%8F)提供 `useradd` / `userdel` 两个 action，便于把"创建测试身份 → 跑检测验证 → 立即清理"串到 scenario 脚本里。属于敏感操作，需 `-y` / `--yes` 显式授权：
 
 ```
-ctk tencent useradd ctk-validation-user '<strong-password>' -P lab-tencent -y
-ctk tencent userdel ctk-validation-user                      -P lab-tencent -y
+ctk tencent useradd ctkguest '<strong-password>' -P lab-tencent -y
+ctk tencent userdel ctkguest -P lab-tencent -y
 ```
 
 ## 预期遥测（供防御方对照）

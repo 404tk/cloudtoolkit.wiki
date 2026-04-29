@@ -35,15 +35,11 @@ go build --ldflags "-s -w" -trimpath -o ctk cmd/main.go
 
 ## 验证 Payload
 
-所有 payload 均支持旧名兼容（别名 → 规范名自动解析），新场景建议直接使用规范名。
-
-| 规范名（别名） | 说明 | 当前支持的厂商 |
+| Payload | 说明 | 当前支持的厂商 |
 | --- | --- | --- |
 | `cloudlist` | [云资源枚举](https://github.com/404tk/cloudtoolkit/wiki/%E4%BA%91%E8%B5%84%E6%BA%90%E6%9E%9A%E4%B8%BE) — 验证 CSPM/CNAPP 清单覆盖度 | 全部 9 家（覆盖资源类别因厂商而异） |
-| `iam-user-check`（别名 `backdoor-user`） | [IAM 用户验证](https://github.com/404tk/cloudtoolkit/wiki/IAM%E7%94%A8%E6%88%B7%E9%AA%8C%E8%AF%81) — 验证身份遥测与持久化检测 | alibaba / aws / tencent / huawei / volcengine / jdcloud / ucloud（7 家） |
-| `bucket-check`（别名 `bucket-dump`） | [存储桶导出](https://github.com/404tk/cloudtoolkit/wiki/%E5%AD%98%E5%82%A8%E6%A1%B6%E5%AF%BC%E5%87%BA) — 验证存储可见性与调查能力 | alibaba / aws / tencent / huawei / volcengine / jdcloud（6 家） |
-| `event-check`（别名 `event-dump`） | [告警事件导出](https://github.com/404tk/cloudtoolkit/wiki/%E5%91%8A%E8%AD%A6%E4%BA%8B%E4%BB%B6%E5%AF%BC%E5%87%BA) — 验证告警上下文与调查链路 | alibaba（1 家） |
-| `instance-cmd-check`（别名 `exec-command`） | [云主机命令执行](https://github.com/404tk/cloudtoolkit/wiki/%E4%BA%91%E4%B8%BB%E6%9C%BA%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C) — 验证命令执行遥测与调查关联 | alibaba / tencent / volcengine / jdcloud（4 家） |
-| `rds-account-check`（别名 `database-account`） | [云数据库创建账户](https://github.com/404tk/cloudtoolkit/wiki/%E4%BA%91%E6%95%B0%E6%8D%AE%E5%BA%93%E5%88%9B%E5%BB%BA%E8%B4%A6%E6%88%B7) — 验证数据库访问控制可见性 | alibaba（1 家） |
-
-未支持某 payload 的 provider 会以 `<provider> does not support ...` 形式优雅降级，不会 panic 或泄漏请求。
+| `iam-user-check` | [IAM 用户验证](https://github.com/404tk/cloudtoolkit/wiki/IAM%E7%94%A8%E6%88%B7%E9%AA%8C%E8%AF%81) — 验证身份遥测与持久化检测 | alibaba / aws / tencent / huawei / volcengine / jdcloud / ucloud（7 家） |
+| `bucket-check` | [存储桶导出](https://github.com/404tk/cloudtoolkit/wiki/%E5%AD%98%E5%82%A8%E6%A1%B6%E5%AF%BC%E5%87%BA) — 验证存储可见性与调查能力 | alibaba / aws / tencent / huawei / volcengine / jdcloud（6 家） |
+| `event-check` | [告警事件导出](https://github.com/404tk/cloudtoolkit/wiki/%E5%91%8A%E8%AD%A6%E4%BA%8B%E4%BB%B6%E5%AF%BC%E5%87%BA) — 验证告警上下文与调查链路 | alibaba（1 家） |
+| `instance-cmd-check` | [云主机命令执行](https://github.com/404tk/cloudtoolkit/wiki/%E4%BA%91%E4%B8%BB%E6%9C%BA%E5%91%BD%E4%BB%A4%E6%89%A7%E8%A1%8C) — 验证命令执行遥测与调查关联 | alibaba / tencent / volcengine / jdcloud（4 家） |
+| `rds-account-check` | [云数据库创建账户](https://github.com/404tk/cloudtoolkit/wiki/%E4%BA%91%E6%95%B0%E6%8D%AE%E5%BA%93%E5%88%9B%E5%BB%BA%E8%B4%A6%E6%88%B7) — 验证数据库访问控制可见性 | alibaba（1 家） |

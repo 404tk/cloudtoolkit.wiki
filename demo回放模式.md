@@ -125,6 +125,5 @@ ctk > alibaba >
 
 ## 使用建议
 
-- 新同学第一次跑 ctk 建议从 `use alibaba` → `demo` 起步，先熟悉三层 REPL、help、shell 的交互再接真实凭据
-- 写 scenario / teardown 自动化时，先用 demo 模式跑通步骤脚本，再切到 live 环境跑真实账号
+- 第一次跑 ctk 建议从 `use alibaba` → `demo` 起步，先熟悉三层 REPL、help、shell 的交互再接真实凭据
 - 做内部/外部演示时，用 demo 模式避免展示真实云账号信息，也避免演示过程中不小心触发真实云账单
