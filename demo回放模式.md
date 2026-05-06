@@ -13,15 +13,21 @@
 
 ## 支持范围
 
-目前支持 3 家厂商，覆盖的 payload 略有差异：
+9 家厂商全部支持 demo replay。各厂商已回放的 payload：
 
-| 厂商 | demo 专用 AccessKey / SecretKey | 已回放 payload |
-| --- | --- | --- |
-| alibaba | `LTAI4tDVhjxvrWKTsEXAMPLE` / `EXAMPLEv2fYAa2s7GhvLun7xqctKEY` | cloudlist / iam-user-check / bucket-check / **event-check** / **rds-account-check** / instance-cmd-check |
-| tencent | `AKIDz8krbsJ5yKBZQpn74WFkmLPx3EXAMPLE` / `Gu5t9xGARNpq86cd98joQYCN3EXAMPLE` | cloudlist / iam-user-check / bucket-check / instance-cmd-check |
-| volcengine | `AKLTOTgzY2UyYzA1NDQ5NGE5MzkEXAMPLE` / `QkN5ZlJmM0d1R2JMb2M5dVhLQXBQd1pHc2ZEXAMPLE` | cloudlist / iam-user-check / bucket-check / instance-cmd-check |
+| 厂商 | 已回放 payload |
+| --- | --- |
+| alibaba | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
+| aws | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
+| azure | cloudlist / iam-user / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
+| gcp | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
+| huawei | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
+| tencent | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
+| volcengine | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
+| jdcloud | cloudlist / iam-user / bucket / role-binding / bucket-acl |
+| ucloud | cloudlist / iam-user / bucket / event / rds-account / role-binding / bucket-acl |
 
-阿里云回放最完整，覆盖了所有 6 个 payload 的 happy path（包含 SAS 告警事件、RDS 账户）。tencent / volcengine 的 fixture 暂不覆盖 event-check 与 rds-account-check（这两个 payload 本身也只在阿里实现）。其他 provider 下执行 `demo` 会提示 `Demo replay is not available for <provider>`。
+Azure 不出现 `bucket-check`：当前 Blob 数据面尚未启用，与 `spec.go` capability 声明保持一致。JDCloud / UCloud 的 demo 列表与生产能力声明一致（JDCloud 缺 event / rds / cred / cmd；UCloud 缺 cmd / cred）。
 
 ## 启用 demo 模式
 
@@ -44,9 +50,31 @@ ctk > alibaba[mock] >
 
 提示符切换为 `ctk > <provider>[mock] >`，会话进入 mock 嵌套层。
 
+### Azure / GCP banner 格式差异
+
+Azure 的认证模型是 `clientId` + `clientSecret` + `tenantId` + `subscriptionId`，GCP 是 base64 service account JSON，都没有 AccessKey / SecretKey 概念。这两家在 banner 中跳过 AK/SK 行，只显示原生字段：
+
+```
+ctk > azure > demo
+
+MOCK REPLAY MODE
+================
+
+!!! USE THESE DEMO CREDENTIALS !!!
+----------------------------------
+clientId: 11111111-2222-3333-4444-555555555555
+clientSecret: AzExampleClientSecretEXAMPLEvalueDEMO0000
+tenantId: 11111111-2222-3333-4444-555555555555
+subscriptionId: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+
+ctk > azure[mock] >
+```
+
+GCP 类似，banner 仅显示 `base64Json: ...(truncated)`。
+
 ## 使用流程
 
-进入 mock 会话后，把上方横幅给出的 **demo 专用 AK/SK** 填进去（mock transport 只认这一对值），然后照常执行：
+进入 mock 会话后，把上方横幅给出的 **demo 专用凭据** 填进去（mock transport 只认这一对值），然后照常执行：
 
 ```
 ctk > alibaba[mock] > set accesskey LTAI4tDVhjxvrWKTsEXAMPLE
@@ -94,7 +122,7 @@ shell 提示符在 demo 模式下是 `[mock@<id> ~]$`，区别于真实会话的
 
 ## 凭据错配的反馈
 
-如果把 AK 或 SK 改成其它值再 `run`，mock transport 会返回与真实云一致的认证错误（例如阿里云的 `InvalidAccessKeyId.NotFound` / `SignatureDoesNotMatch`，腾讯云的 `AuthFailure.SignatureFailure`），不会静默 fall through 到真云。这样 demo 模式的边界行为贴近真实，也避免了"误以为在 demo 实则在线"的风险。
+如果把 AK 或 SK 改成其它值再 `run`，mock transport 会返回与真实云一致的认证错误（例如阿里云的 `InvalidAccessKeyId.NotFound` / `SignatureDoesNotMatch`，腾讯云的 `AuthFailure.SignatureFailure`，AWS 的 `InvalidClientTokenId`），不会静默 fall through 到真云。这样 demo 模式的边界行为贴近真实，也避免了"误以为在 demo 实则在线"的风险。
 
 ```
 ctk > alibaba[mock] > set accesskey WRONG
