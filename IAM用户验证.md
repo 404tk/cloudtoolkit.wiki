@@ -84,7 +84,7 @@ ctk > tencent > run
 
 ## 无人值守编排
 
-[无人值守模式](https://github.com/404tk/cloudtoolkit/wiki/%E6%97%A0%E4%BA%BA%E5%80%BC%E5%AE%88%E6%A8%A1%E5%BC%8F)提供 `useradd` / `userdel` 两个 action，便于把"创建测试身份 → 跑检测验证 → 立即清理"串到 scenario 脚本里。属于敏感操作，需 `-y` / `--yes` 显式授权：
+[无人值守模式](https://github.com/404tk/cloudtoolkit/wiki/%E6%97%A0%E4%BA%BA%E5%80%BC%E5%AE%88%E6%A8%A1%E5%BC%8F)提供 `useradd` / `userdel` 两个 action，便于把"创建测试身份 → 跑检测验证 → 立即清理"串到验证脚本里。属于敏感操作，需 `-y` / `--yes` 显式授权：
 
 ```
 ctk tencent useradd ctkguest '<strong-password>' -P lab-tencent -y

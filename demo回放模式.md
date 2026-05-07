@@ -1,33 +1,33 @@
 ## 场景定位
 
-`demo` 命令在当前 provider 会话内开启**确定性回放模式**，让 ctk 在本地走完"签名 → 发请求 → 解析响应 → 装配 schema → 渲染表格"的完整 provider / payload 流程，但所有 HTTP 请求被注入的 mock transport 拦下并返回事先内置的 fixture 数据，不会真的打到云厂商。
+`demo` 命令在当前 provider 会话内开启**确定性回放模式**，让 ctk 在本地走完"签名 → 发请求 → 解析响应 → 装配 schema → 渲染表格"的完整 provider / 验证载荷流程，但所有 HTTP 请求被注入的 mock transport 拦下并返回事先内置的 fixture 数据，不会真的打到云厂商。
 
 典型用途：
 
 - **培训 / 演示**：不需要真实凭据就能跑完 `cloudlist` / `shell` / `bucket-check` 等场景，演示 CSPM / CNAPP 验证链路
 - **POC / 售前**：在客户环境签约前用固定样例数据展示 ctk 的工作方式与产出样例
-- **Dry-run**：正式在真实云账号执行 scenario 前，先在 demo 模式下过一遍交互流程，避免误操作
+- **验证预演**：正式在真实云账号执行验证流程前，先在 demo 模式下过一遍交互流程，避免误操作
 - **新同学上手**：没有云账号时也能体验 REPL 的三层嵌套、help 系统、shell 会话、表格渲染
 
 > ℹ️ demo 模式只回放请求，不会把任何虚构数据写入凭据缓存（`cache.Cfg.CredInsert` 在 demo 模式下被跳过）。
 
 ## 支持范围
 
-9 家厂商全部支持 demo replay。各厂商已回放的 payload：
+9 家厂商全部支持 demo replay。各厂商已回放的验证载荷：
 
-| 厂商 | 已回放 payload |
+| 厂商 | 已回放验证载荷 |
 | --- | --- |
-| alibaba | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
-| aws | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
-| azure | cloudlist / iam-user / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
-| gcp | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
-| huawei | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
-| tencent | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
-| volcengine | cloudlist / iam-user / bucket / event / rds-account / instance-cmd / role-binding / bucket-acl / iam-credential |
-| jdcloud | cloudlist / iam-user / bucket / role-binding / bucket-acl |
-| ucloud | cloudlist / iam-user / bucket / event / rds-account / role-binding / bucket-acl |
+| alibaba | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| aws | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| azure | cloudlist / iam-user-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| gcp | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| huawei | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| tencent | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| volcengine | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| jdcloud | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / instance-cmd-check / role-binding-check / bucket-acl-check / iam-credential-check |
+| ucloud | cloudlist / iam-user-check / bucket-check / event-check / rds-account-check / role-binding-check / bucket-acl-check / iam-credential-check |
 
-Azure 不出现 `bucket-check`：当前 Blob 数据面尚未启用，与 `spec.go` capability 声明保持一致。JDCloud / UCloud 的 demo 列表与生产能力声明一致（JDCloud 缺 event / rds / cred / cmd；UCloud 缺 cmd / cred）。
+Azure 不出现 `bucket-check`：当前 Blob 数据面枚举未启用，与 `spec.go` capability 声明保持一致。UCloud 不出现 `instance-cmd-check`：当前无原生等价的 Run Command 服务。除此之外，demo 列表与生产能力声明一致。
 
 ## 启用 demo 模式
 

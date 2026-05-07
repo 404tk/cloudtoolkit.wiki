@@ -10,7 +10,7 @@
 
 ## 支持范围
 
-7 家通用：
+全部 9 家通用：
 
 | 厂商 | 实现 | 备注 |
 | --- | --- | --- |
@@ -21,10 +21,8 @@
 | azure | Microsoft Graph `applications/{id}/addPassword` / `removePassword` | principal 是 Azure AD 应用 objectId / appId |
 | gcp | IAM service account key lifecycle | principal 是 SA email |
 | volcengine | IAM `CreateAccessKey` / `DeleteAccessKey` / `ListAccessKeys` | |
-| jdcloud | – | |
-| ucloud | – | |
-
-JDCloud / UCloud 暂未接入；执行 `iam-credential-check` 会以 `<provider> does not support iam-credential-check` 报错降级。
+| jdcloud | IAM sub user `:createAccessKey` / `:deleteAccessKey` / `:describeAccessKeys` | principal 是子用户名称 |
+| ucloud | IAM `CreateUserApiKey` / `DeleteUserApiKey` / `ListUserApiKeys` | principal 是子用户名称 |
 
 ## metadata 语法
 
@@ -113,9 +111,11 @@ ctk aws keydel ctk-bot AKIATESTMINTCTK000001    -P lab-aws -y
 - Azure：Activity Log `Microsoft.GraphServices/applications/passwordCredentials/...`（Graph 写日志可能进 AAD audit）
 - GCP：Cloud Audit `google.iam.admin.v1.CreateServiceAccountKey` / `.DeleteServiceAccountKey`
 - 火山：Audit `CreateAccessKey` / `DeleteAccessKey`
+- 京东云：ActionTrail 中 IAM sub user access key 创建 / 删除事件
+- UCloud：UAct 中 `CreateUserApiKey` / `DeleteUserApiKey`
 
 平台若没有"新签发凭据"的实时告警，或缺少"凭据持有时长 / 凭据使用源 IP 与签发源 IP 偏离"等关联字段，都属于可验证的检测覆盖缺口。
 
 ## demo 回放
 
-`iam-credential-check` 在 [demo 回放模式](https://github.com/404tk/cloudtoolkit/wiki/demo%E5%9B%9E%E6%94%BE%E6%A8%A1%E5%BC%8F)下已支持的 7 家全部可跑通 `list` / `create` / `delete`。GCP demo 的 `create` 会返回一份内嵌占位 private key 的 base64 service account JSON，仅作演示用，不可用于真实认证。
+`iam-credential-check` 在 [demo 回放模式](https://github.com/404tk/cloudtoolkit/wiki/demo%E5%9B%9E%E6%94%BE%E6%A8%A1%E5%BC%8F)下 9 家全部可跑通 `list` / `create` / `delete`。GCP demo 的 `create` 会返回一份内嵌占位 private key 的 base64 service account JSON，仅作演示用，不可用于真实认证。
